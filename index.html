@@ -1,0 +1,127 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة شركة الإنتاج | نظام التنبؤ بـ Line of Balance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg-main: #f4f6f9; --nav-blue: #0f172a; --gold: #d4af37; --card-bg: #ffffff; --text-main: #334155; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-main); color: var(--text-main); margin: 0; padding: 0; }
+        .navbar { background-color: var(--nav-blue); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--gold); }
+        .navbar .logo { font-size: 1.6rem; font-weight: bold; color: var(--gold); display: flex; align-items: center; gap: 10px; }
+        .navbar .user-profile { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; }
+        .tabs-container { display: flex; justify-content: center; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 10px 0; gap: 15px; }
+        .tab-btn { background: none; border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px 25px; font-size: 1rem; font-weight: bold; color: var(--nav-blue); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.3s ease; }
+        .tab-btn i { font-size: 1.2rem; color: var(--gold); }
+        .tab-btn:hover, .tab-btn.active { background-color: var(--nav-blue); color: white; border-color: var(--nav-blue); }
+        .wrapper { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .tab-content { display: none; animation: fadeIn 0.5s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card-stat { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; border-top: 4px solid var(--gold); }
+        .card-stat .num { font-size: 1.6rem; font-weight: bold; color: var(--nav-blue); margin-top: 5px; }
+        .luxury-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .luxury-card h2 { margin-top: 0; color: var(--nav-blue); font-size: 1.4rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        table { width: 100%; border-collapse: collapse; text-align: right; margin-top: 15px; }
+        th, td { padding: 15px; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f8fafc; color: var(--nav-blue); font-weight: bold; }
+        .status-alert-red { background-color: #fef2f2; color: #b91c1c; padding: 6px 12px; border-radius: 6px; font-weight: bold; border: 1px solid #fee2e2; }
+        .status-alert-green { background-color: #f0fdf4; color: #16a34a; padding: 6px 12px; border-radius: 6px; font-weight: bold; border: 1px solid #dcfce7; }
+        .status-alert-gray { background-color: #f8fafc; color: #475569; padding: 6px 12px; border-radius: 6px; font-weight: bold; border: 1px solid #e2e8f0; }
+        .prediction-box { background-color: #fffbeb; border-right: 4px solid #b45309; padding: 15px; margin-top: 10px; font-size: 0.95rem; border-radius: 0 8px 8px 0; }
+        .chart-wrapper { height: 450px; width: 100%; position: relative; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo"><i class="fa-solid fa-chart-line"></i> شركة الإنتاج للاستثمار العقاري</div>
+        <div class="user-profile"><i class="fa-solid fa-user-tie" style="color: var(--gold);"></i> م. كريم الغالي (المدير التنفيذي)</div>
+    </div>
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="openTab(event, 'dashboard')"><i class="fa-solid fa-chart-pie"></i> لوحة الملخص المالي</button>
+        <button class="tab-btn" onclick="openTab(event, 'lob')"><i class="fa-solid fa-arrow-trend-up"></i> التنبؤ الذكي بكيرف الـ LOB</button>
+        <button class="tab-btn" onclick="openTab(event, 'utilities')"><i class="fa-solid fa-bolt"></i> مصاريف مقايسات الكهرباء</button>
+    </div>
+    <div class="wrapper">
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="card-stat" style="border-top-color: #ef4444;"><div><div>📉 إجمالي التكلفة الشاملة</div><div class="num">44,900,000 ج.م</div></div></div>
+                <div class="card-stat" style="border-top-color: #3b82f6;"><div><div>💵 كاش المبيعات المتوقع</div><div class="num">70,300,000 ج.م</div></div></div>
+                <div class="card-stat" style="border-top-color: #10b981;"><div><div>🔑 عوائد الإيجار السنوية</div><div class="num">1,430,000 ج.م</div></div></div>
+                <div class="card-stat" style="border-top-color: var(--gold);"><div><div>🟢 صافي الأرباح الفورية</div><div class="num" style="color:#15803d;">+25,400,000 ج.م</div></div></div>
+            </div>
+            <div class="luxury-card">
+                <h2><i class="fa-solid fa-receipt"></i> جدول ربحية الشقق والمشاريع الحالي</h2>
+                <table>
+                    <thead><tr><th>الموقع العقاري</th><th>الشقق</th><th>تكلفة الإنشاء</th><th>إيراد البيع المتوقع</th><th>الإيجار السنوي</th></tr></thead>
+                    <tbody>
+                        <tr><td><b>برج الإنتاج الفندقي (التجمع الخامس)</b></td><td>12 شقق</td><td>15,000,000 ج.م</td><td>24,000,000 ج.م</td><td style='color:#10b981; font-weight:bold;'>480,000 ج.م</td></tr>
+                        <tr><td><b>كمبوند سكن الصفوة (العاصمة الإدارية)</b></td><td>10 شقق</td><td>16,000,000 ج.م</td><td>26,500,000 ج.م</td><td style='color:#10b981; font-weight:bold;'>600,000 ج.م</td></tr>
+                        <tr><td><b>شاليهات فيو البحر (الساحل الشمالي)</b></td><td>6 شقق</td><td>12,000,000 ج.م</td><td>19,800,000 ج.م</td><td style='color:#10b981; font-weight:bold;'>350,000 ج.م</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="lob" class="tab-content">
+            <div class="luxury-card">
+                <h2><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--gold);"></i> نظام التنبؤ الرياضي لإنتاجية العمل بالمواقع</h2>
+                <table>
+                    <thead><tr><th>الموقع</th><th>المستهدف (شقة)</th><th>المنفذ فعلياً (شقة)</th><th>موقف التشغيل</th><th>التنبؤ الزمني المستقبلي</th></tr></thead>
+                    <tbody>
+                        <tr><td><b>برج الإنتاج (التجمع)</b></td><td>6 شقق</td><td>4 شقق</td><td><span class='status-alert-red'>عجز وتأخير</span></td><td><div class='prediction-box'>المشروع مهدد بالتأخير 3 أشهر ويحتاج عمالة فوراً.</div></td></tr>
+                        <tr><td><b>سكن الصفوة (العاصمة)</b></td><td>4 شقق</td><td>6 شقق</td><td><span class='status-alert-green'>زيادة وتفوق</span></td><td><div class='prediction-box'>المشروع سيغلق بدري بشهرين، مما يوفر 15% من المصاريف.</div></td></tr>
+                        <tr><td><b>شاليهات فيو البحر</b></td><td>1 شقق</td><td>1 شقق</td><td><span class='status-alert-gray'>متطابق</span></td><td><div class='prediction-box'>الأداء مستقر تماماً ويسير طبقاً للمعدل الهندسي.</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="luxury-card">
+                <h2><i class="fa-solid fa-chart-line"></i> منحنى خط التوازن التفاعلي ومقارنة الانحراف والتنبؤ</h2>
+                <div class="chart-wrapper"><canvas id="lobPredictionChart"></canvas></div>
+            </div>
+        </div>
+        <div id="utilities" class="tab-content">
+            <div class="luxury-card">
+                <h2><i class="fa-solid fa-bolt"></i> مقايسات شبكة الكهرباء والمرافق المعتمدة من م. كريم الغالي</h2>
+                <table>
+                    <thead><tr><th>البند المالي والتشغيلي الرسمي</th><th>التكلفة المخصصة بالجنيه</th></tr></thead>
+                    <tbody>
+                        <tr><td>🔌 مقايسات وتوصيل شبكة الكهرباء والمحولات</td><td>450,000 ج.م</td></tr>
+                        <tr><td>💧 شبكات توصيل المياه والغاز الطبيعي</td><td>250,000 ج.م</td></tr>
+                        <tr><td>📜 التراخيص القانونية والرسوم الحكومية</td><td>150,000 ج.م</td></tr>
+                        <tr><td>👷 رواتب وأجور المهندسين وأطقم الإشراف</td><td>700,000 ج.م</td></tr>
+                        <tr><td>📣 مصاريف الحملات التسويقية وعمولات البيع</td><td>350,000 ج.م</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) { tablinks[i].classList.remove("active"); }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.classList.add("active");
+        }
+        const ctx = document.getElementById('lobPredictionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['شهر 0', 'شهر 3', 'شهر 6', 'شهر 9', 'شهر 12', 'شهر 15', 'شهر 18'],
+                datasets: [
+                    { label: 'خطة برج التجمع (مستهدف)', data: [0, 2, 5, 8, 11, 12, 12], borderColor: '#0f172a', borderWidth: 3, tension: 0.2, fill: false },
+                    { label: 'المنفذ الفعلي بالتجمع', data: [null, null, null, 4, null, null, null], borderColor: '#ef4444', backgroundColor: '#ef4444', pointRadius: 8, showLine: false },
+                    { label: 'خطة سكن العاصمة (مستهدف)', data: [0, 0, 2, 4, 7, 9, 10], borderColor: '#d4af37', borderWidth: 3, tension: 0.2, fill: false },
+                    { label: 'المنفذ الفعلي بالعاصمة', data: [null, null, null, 6, null, null, null], borderColor: '#10b981', backgroundColor: '#10b981', pointRadius: 8, showLine: false }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', rtl: true } } }
+        });
+    </script>
+</body>
+</html>
